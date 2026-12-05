@@ -2,9 +2,19 @@ services:
   web:
     build: ./apps/web
     ports: ["127.0.0.1:3000:3000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
   api:
     build: ./apps/api
     ports: ["127.0.0.1:8001:8001"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
   ctfd:
     image: ctfd/ctfd:3.7.7
     ports: ["127.0.0.1:8000:8000"]
@@ -21,7 +31,7 @@ services:
       db:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
     networks: [engine]
   db:
     image: mariadb:10.11
@@ -39,6 +49,11 @@ services:
     networks: [engine]
   redis:
     image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
     networks: [engine]
 networks:
   engine:

@@ -1,0 +1,4 @@
+# Continuous integration
+Foundation CI runs on feature branch pushes, main pushes, pull requests to main and manual dispatch. Jobs audit dependencies, build the frontend, start the Compose stack, smoke-test the three HTTP services, scan container images and scan Git history for secrets. High/critical image findings and high/critical npm findings fail the relevant job; pip-audit fails on reported vulnerabilities. No deployment or automatic merge is configured.
+
+Dependency lockfiles are still required: generate and review package-lock.json and a fully resolved Python requirements lock in a trusted environment, then switch CI to locked installs. Scanner and action versions are initial selections and need verification and immutable pinning before production. The ZIP archive is not comprehensively inspected by history scanning; review it separately. The CTFd smoke test checks HTTP readiness, not authenticated integration. Do not publish logs containing secrets.
