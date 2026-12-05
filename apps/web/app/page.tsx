@@ -1,0 +1,1 @@
+export default function Home() { return <main><header>THEWEBCTF / FOUNDATION</header><h1>Learn. Challenge. Defend.</h1><p>A cybersecurity learning and competition platform.</p><section>{["Challenge Arena","Learning Academy","Leaderboard"].map(name => <article key={name}><h2>{name}</h2><p>Coming in a future phase.</p></article>)}</section></main>; }

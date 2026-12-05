@@ -1,0 +1,48 @@
+services:
+  web:
+    build: ./apps/web
+    ports: ["127.0.0.1:3000:3000"]
+  api:
+    build: ./apps/api
+    ports: ["127.0.0.1:8001:8001"]
+  ctfd:
+    image: ctfd/ctfd:3.7.7
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      SECRET_KEY: ${CTFD_SECRET_KEY:?Set CTFD_SECRET_KEY}
+      DATABASE_URL: mysql+pymysql://ctfd:${DB_PASSWORD:?Set DB_PASSWORD}@db/ctfd
+      REDIS_URL: redis://redis:6379
+      UPLOAD_FOLDER: /var/uploads
+      LOG_FOLDER: /var/log/CTFd
+    volumes:
+      - uploads:/var/uploads
+      - logs:/var/log/CTFd
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks: [engine]
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_DATABASE: ctfd
+      MARIADB_USER: ctfd
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD}
+    volumes: [db:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD","healthcheck.sh","--connect","--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [engine]
+  redis:
+    image: redis:7-alpine
+    networks: [engine]
+networks:
+  engine:
+volumes:
+  db:
+  uploads:
+  logs:

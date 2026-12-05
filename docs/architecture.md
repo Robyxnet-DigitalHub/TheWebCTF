@@ -1,0 +1,2 @@
+# Architecture
+Next.js provides the branded UI; FastAPI provides the integration boundary. CTFd owns challenges, flags, scores and teams, with MariaDB and Redis. Supabase is planned for platform profiles and learning progress, not yet configured. Player identity mapping and per-user CTFd authorization must be proven before enabling submissions. Never submit on behalf of players with a shared admin token. Challenge workloads must run separately from platform infrastructure.

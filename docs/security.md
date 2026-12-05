@@ -1,0 +1,2 @@
+# Security baseline
+Local ports bind to loopback only. Never commit credentials, real flags, or challenge solutions to this public repository. Use unique secrets; database passwords should be URL-safe random hex for the Compose connection URL. Keep administrative credentials server-side. Before production: verify identity mapping, enforce authorization and rate limits, configure TLS, audit logging, dependency scanning, backups and isolated challenge networks. No untrusted labs on the platform Docker host. Review image versions and lock dependencies before release.
